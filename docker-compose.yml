@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: swiftrev_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: swiftrev_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - swiftrev_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: swiftrev_backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/swiftrev_db
+      PORT: 3000
+    depends_on:
+      - mongodb
+    networks:
+      - swiftrev_network
+    volumes:
+      - ./temp:/app/temp
+
+volumes:
+  mongodb_data:
+
+networks:
+  swiftrev_network:
+    driver: bridge
